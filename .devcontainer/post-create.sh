@@ -2,8 +2,10 @@
 # Installe les outils du cours aux versions figées, à la création du codespace.
 set -euo pipefail
 telecharger() { curl -fsSL --retry 5 --retry-all-errors "$@"; }
-telecharger -o /tmp/kubectl https://dl.k8s.io/release/v1.35.5/bin/linux/amd64/kubectl
-sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
-telecharger https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash
+# kubectl par le dépôt apt officiel de Kubernetes, branche 1.35 (dl.k8s.io est injoignable depuis Codespaces, 11/12/2026).
+sudo mkdir -p -m 755 /etc/apt/keyrings
+telecharger https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list >/dev/null
 sudo apt-get update -qq
-sudo apt-get install -y -qq podman uidmap
+sudo apt-get install -y -qq kubectl podman uidmap
+telecharger https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash
