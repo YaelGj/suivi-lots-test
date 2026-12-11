@@ -1,0 +1,12 @@
+# Une adresse stable devant les Pods qui portent le label app: suivi-lots.
+apiVersion: v1
+kind: Service
+metadata:
+  name: suivi-lots
+  namespace: logistique
+spec:
+  selector:
+    app: suivi-lots
+  ports:
+    - port: 8080
+      targetPort: 8080

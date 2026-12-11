@@ -1,0 +1,14 @@
+name: test-fumee
+description: Vérifie que l'application répond
+inputs:
+  url:
+    description: adresse à tester
+    required: true
+outputs:
+  statut:
+    description: code HTTP reçu
+runs:
+  using: docker
+  image: Dockerfile
+  args:
+    - ${{ inputs.url }}

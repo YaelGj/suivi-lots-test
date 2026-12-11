@@ -1,0 +1,13 @@
+# Une demande de 1 Gi ; local-path crée le volume quand un Pod le monte.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: suivi-lots-donnees
+  namespace: logistique
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,5 @@
+# Un espace à part pour les objets du département Logistique.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: logistique

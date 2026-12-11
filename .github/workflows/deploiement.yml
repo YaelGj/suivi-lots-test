@@ -1,0 +1,47 @@
+# TP4 : chaque push sur main construit l'image, la publie, la déploie et vérifie qu'elle répond.
+name: deploiement
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: TP1
+          file: TP1/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/suivi-lots:${{ github.sha }}
+
+  deploiement:
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Fourni : un cluster k3d neuf dans le runner, qui disparaît à la fin du job.
+      - name: Créer le cluster
+        run: |
+          curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash
+          k3d cluster create lots -p "8081:80@loadbalancer" --wait
+          until curl -s -o /dev/null localhost:8081; do sleep 3; done   # Traefik répond
+      # Fourni : les manifestes corrigés des TP2 et TP3.
+      - name: Appliquer les manifestes
+        run: |
+          kubectl apply -f TP4/k8s/namespace.yaml
+          kubectl apply -f TP4/k8s/
+      - name: Déployer l'image du commit
+        run: |
+          kubectl set image deployment/suivi-lots suivi-lots=${{ secrets.DOCKERHUB_USERNAME }}/suivi-lots:${{ github.sha }} -n logistique
+          kubectl rollout status deployment/suivi-lots -n logistique --timeout=180s
+      - name: Test de fumée
+        uses: ./actions/test-fumee
+        with:
+          url: http://172.17.0.1:8081/health   # adresse du runner vue depuis le conteneur de l'action

@@ -1,0 +1,36 @@
+# Une seule copie : SQLite n'accepte pas deux Pods qui écrivent dans le même fichier.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: suivi-lots
+  namespace: logistique
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: suivi-lots
+  template:
+    metadata:
+      labels:
+        app: suivi-lots
+    spec:
+      volumes:
+        - name: donnees                # nom du volume dans le Pod
+          persistentVolumeClaim:
+            claimName: suivi-lots-donnees
+      containers:
+        - name: suivi-lots
+          image: yaeltechexperts/suivi-lots:1.1.0
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: donnees            # même nom que dans volumes
+              mountPath: /data
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080

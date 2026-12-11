@@ -1,0 +1,29 @@
+# Kubernetes garde toujours 2 copies de suivi-lots en service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: suivi-lots
+  namespace: logistique
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: suivi-lots
+  template:
+    metadata:
+      labels:
+        app: suivi-lots              # le même label que le selector
+    spec:
+      containers:
+        - name: suivi-lots
+          image: yaeltechexperts/suivi-lots:1.1.0
+          ports:
+            - containerPort: 8080
+          livenessProbe:             # sinon Kubernetes redémarre le conteneur
+            httpGet:
+              path: /health
+              port: 8080
+          readinessProbe:            # sinon le Service ne lui envoie rien
+            httpGet:
+              path: /health
+              port: 8080
