@@ -2,15 +2,21 @@
   "name": "suivi-lots",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false },
-    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "version": "1.35.5", "helm": "none", "minikube": "none" }
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "forwardPorts": [8080, 8081],
+  "forwardPorts": [
+    8080,
+    8081
+  ],
   "customizations": {
     "vscode": {
       "settings": {
-        "github.copilot.enable": { "*": false },
+        "github.copilot.enable": {
+          "*": false
+        },
         "editor.inlineSuggest.enabled": false
       }
     }
