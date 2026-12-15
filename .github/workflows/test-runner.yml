@@ -1,0 +1,51 @@
+# Essai du pipeline du TP4 sur un runner, sans push vers Docker Hub (le secret DOCKERHUB_TOKEN n'existe pas encore).
+name: test-runner
+on:
+  push:
+    branches: [test-runner]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire l'image sur place
+        run: docker build -t local/suivi-lots:essai TP1
+      - name: Créer le cluster
+        run: |
+          curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | TAG=v5.9.0 bash
+          time k3d cluster create lots -p "8081:80@loadbalancer" --wait
+          until curl -s -o /dev/null localhost:8081; do sleep 3; done
+          kubectl version
+      - name: Une image publique de Docker Hub, sans compte
+        run: |
+          kubectl create deployment pub --image=nginx:alpine
+          kubectl rollout status deployment/pub --timeout=180s
+          kubectl describe pod -l app=pub | grep -E "Pulled|Pulling"
+      - name: Déployer
+        run: |
+          k3d image import local/suivi-lots:essai -c lots
+          kubectl apply -f TP4/k8s/namespace.yaml
+          kubectl apply -f TP4/k8s/
+          kubectl set image deployment/suivi-lots suivi-lots=local/suivi-lots:essai -n logistique
+          kubectl rollout status deployment/suivi-lots -n logistique --timeout=180s
+      - name: Adresse du runner vue du conteneur
+        run: ip -4 addr show docker0 | grep inet
+      - name: Test de fumée sur /health
+        id: vert
+        uses: ./actions/test-fumee
+        with:
+          url: http://172.17.0.1:8081/health
+      - name: Test de fumée sur /absent (doit échouer)
+        id: rouge
+        continue-on-error: true
+        uses: ./actions/test-fumee
+        with:
+          url: http://172.17.0.1:8081/absent
+      - name: Résultat
+        run: |
+          echo "vert=${{ steps.vert.outcome }} statut=${{ steps.vert.outputs.statut }}"
+          echo "rouge=${{ steps.rouge.outcome }} statut=${{ steps.rouge.outputs.statut }}"
+          test "${{ steps.vert.outcome }}" = success
+          test "${{ steps.rouge.outcome }}" = failure
