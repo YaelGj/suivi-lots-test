@@ -14,18 +14,13 @@ spec:
       labels:
         app: suivi-lots
     spec:
-      volumes:
-        - name: donnees                # nom du volume dans le Pod
-          persistentVolumeClaim:
-            claimName: suivi-lots-donnees
+      # TODO(TP3.4-a) : volumes. Un volume nommé donnees, qui utilise la demande suivi-lots-donnees.
       containers:
         - name: suivi-lots
-          image: yaeltechexperts/suivi-lots:1.1.0
+          image: yaeltechexperts/suivi-lots:1.1.0   # image de secours, voir TP3/rendu.md
           ports:
             - containerPort: 8080
-          volumeMounts:
-            - name: donnees            # même nom que dans volumes
-              mountPath: /data
+          # TODO(TP3.4-b) : volumeMounts. Monter le volume donnees sur /data.
           livenessProbe:
             httpGet:
               path: /health

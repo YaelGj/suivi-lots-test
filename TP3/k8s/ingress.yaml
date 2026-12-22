@@ -1,4 +1,4 @@
-# Traefik envoie /health et /scans au Service suivi-lots.
+# Traefik envoie ces chemins au Service qui porte l'application.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -8,17 +8,17 @@ spec:
   rules:
     - http:
         paths:
-          - path: /health
+          - path: TODO(TP3.2-a)
             pathType: Prefix
             backend:
               service:
-                name: suivi-lots       # nom du Service
+                name: TODO(TP3.2-b)       # nom du Service
                 port:
-                  number: 8080         # champ port du Service
-          - path: /scans
+                  number: TODO(TP3.2-c)         # champ port du Service
+          - path: TODO(TP3.2-d)
             pathType: Prefix
             backend:
               service:
-                name: suivi-lots
+                name: TODO(TP3.2-b)
                 port:
-                  number: 8080
+                  number: TODO(TP3.2-c)

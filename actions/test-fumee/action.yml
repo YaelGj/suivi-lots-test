@@ -1,14 +1,14 @@
 name: test-fumee
 description: Vérifie que l'application répond
 inputs:
-  url:
+  TODO(TP4.4-a):
     description: adresse à tester
     required: true
 outputs:
-  statut:
+  TODO(TP4.4-b):
     description: code HTTP reçu
 runs:
-  using: docker
-  image: Dockerfile
+  using: TODO(TP4.4-c)
+  image: TODO(TP4.4-d)
   args:
-    - ${{ inputs.url }}
+    - TODO(TP4.4-e)

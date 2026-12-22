@@ -2,4 +2,4 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: logistique
+  name: TODO(TP2.2-a)

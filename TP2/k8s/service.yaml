@@ -6,7 +6,7 @@ metadata:
   namespace: logistique
 spec:
   selector:
-    app: suivi-lots
+    app: TODO(TP2.4-a)
   ports:
-    - port: 8080
-      targetPort: 8080
+    - port: TODO(TP2.4-b)
+      targetPort: TODO(TP2.4-c)

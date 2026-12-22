@@ -5,25 +5,25 @@ metadata:
   name: suivi-lots
   namespace: logistique
 spec:
-  replicas: 2
+  replicas: TODO(TP2.3-a)
   selector:
     matchLabels:
       app: suivi-lots
   template:
     metadata:
       labels:
-        app: suivi-lots              # le même label que le selector
+        app: TODO(TP2.3-c)              # le même label que le selector
     spec:
       containers:
         - name: suivi-lots
-          image: yaeltechexperts/suivi-lots:1.1.0
+          image: TODO(TP2.3-b)
           ports:
-            - containerPort: 8080
+            - containerPort: TODO(TP2.3-d)
           livenessProbe:             # sinon Kubernetes redémarre le conteneur
             httpGet:
-              path: /health
-              port: 8080
+              path: TODO(TP2.3-e)
+              port: TODO(TP2.3-d)
           readinessProbe:            # sinon le Service ne lui envoie rien
             httpGet:
-              path: /health
-              port: 8080
+              path: TODO(TP2.3-e)
+              port: TODO(TP2.3-d)

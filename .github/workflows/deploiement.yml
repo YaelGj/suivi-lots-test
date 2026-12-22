@@ -1,8 +1,8 @@
-# TP4 : chaque push sur main construit l'image, la publie, la déploie et vérifie qu'elle répond.
+# TP4 : à déplacer vers .github/workflows/ (git mv). Chaque push sur main construit l'image, la publie, la déploie et vérifie qu'elle répond.
 name: deploiement
 on:
   push:
-    branches: [main]
+    branches: [main, essai-squelette-tp4]
 permissions:
   contents: read
 jobs:
@@ -42,6 +42,6 @@ jobs:
           kubectl set image deployment/suivi-lots suivi-lots=${{ secrets.DOCKERHUB_USERNAME }}/suivi-lots:${{ github.sha }} -n logistique
           kubectl rollout status deployment/suivi-lots -n logistique --timeout=180s
       - name: Test de fumée
-        uses: ./actions/test-fumee
+        uses: TODO(TP4.4-j)
         with:
-          url: http://172.17.0.1:8081/health   # adresse du runner vue depuis le conteneur de l'action
+          TODO(TP4.4-a): http://172.17.0.1:8081/health   # adresse du runner vue depuis le conteneur de l'action
